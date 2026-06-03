@@ -1,0 +1,33 @@
+# Databricks overrides — copy values into widgets or merge with config.yaml
+
+databricks:
+  catalog: main
+  schema: fraud_detection
+  # Unity Catalog model prefix (catalog.schema). Leave empty to skip UC registration.
+  registered_model_prefix: main.fraud_detection
+  experiment_name: /Shared/fraud_detection
+  # Path after uploading creditcard.csv to a Volume (example)
+  raw_csv_volume_path: /Volumes/main/fraud_detection/raw/creditcard.csv
+  table_creditcard: main.fraud_detection.creditcard
+  table_scored: main.fraud_detection.transactions_scored
+
+data:
+  path: data/creditcard.csv
+  target: Class
+  test_size: 0.2
+  random_state: 42
+
+sampling:
+  strategy: smote
+
+models:
+  supervised: xgboost
+  anomaly: isolation_forest
+
+evaluation:
+  threshold_metric: f1
+  min_recall: null
+
+output:
+  dir: outputs
+  save_models: true

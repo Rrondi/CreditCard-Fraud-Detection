@@ -1,0 +1,23 @@
+data:
+  path: data/creditcard.csv
+  target: Class
+  test_size: 0.2
+  random_state: 42
+
+sampling:
+  # none | smote | random_under | smote_tomek
+  strategy: smote
+
+models:
+  supervised: xgboost
+  anomaly: isolation_forest
+
+evaluation:
+  # Optimize decision threshold on validation PR curve
+  threshold_metric: f1
+  # Minimum recall when tuning for business constraint (optional, set null to disable)
+  min_recall: null
+
+output:
+  dir: outputs
+  save_models: true
