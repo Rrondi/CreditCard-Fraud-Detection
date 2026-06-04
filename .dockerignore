@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+data/creditcard.csv
+*.png
+.streamlit/
+terminals/
+agent-tools/
+agent-transcripts/
+mcps/
+.cursor/

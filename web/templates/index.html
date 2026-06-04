@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Upload — Fraud Detection{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Detect fraudulent transactions</h1>
+  <p>Upload a CSV with <code>Time</code>, <code>Amount</code>, and <code>V1</code>–<code>V28</code>. Optional column <code>Class</code> for evaluation.</p>
+</section>
+
+{% if not models_ready %}
+<div class="alert alert-error">
+  Trained models not found in <code>{{ models_dir }}</code>.
+  Run <code>python main.py</code> locally, then include the <code>outputs/</code> folder when deploying.
+</div>
+{% endif %}
+
+<form class="card upload-form" action="{{ url_for('score') }}" method="post" enctype="multipart/form-data">
+  <label class="label" for="csv_file">Transaction CSV</label>
+  <input type="file" id="csv_file" name="csv_file" accept=".csv" required {% if not models_ready %}disabled{% endif %}>
+
+  <div class="threshold-block">
+    <label class="label" for="threshold">
+      Fraud threshold: <strong id="threshold-value">{{ default_threshold }}</strong>
+    </label>
+    <input
+      type="range"
+      id="threshold"
+      name="threshold"
+      min="0"
+      max="1"
+      step="0.01"
+      value="{{ default_threshold }}"
+      {% if not models_ready %}disabled{% endif %}
+    >
+    <p class="hint">
+      <strong>Lower</strong> → flag more transactions (catch more fraud, more false alarms).<br>
+      <strong>Higher</strong> → flag fewer (stricter, may miss some fraud).
+    </p>
+  </div>
+
+  <button type="submit" class="btn btn-primary" {% if not models_ready %}disabled{% endif %}>
+    Score transactions
+  </button>
+</form>
+
+<section class="card info-card">
+  <h2>Required columns</h2>
+  <p class="mono">{{ feature_columns[:4] | join(', ') }}, V1 … V28</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const slider = document.getElementById('threshold');
+  const label = document.getElementById('threshold-value');
+  if (slider && label) {
+    slider.addEventListener('input', () => {
+      label.textContent = parseFloat(slider.value).toFixed(2);
+    });
+  }
+</script>
+{% endblock %}

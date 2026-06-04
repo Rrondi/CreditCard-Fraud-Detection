@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Results — Fraud Detection{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Scoring results</h1>
+  <p>Threshold used: <strong>{{ "%.2f"|format(threshold) }}</strong></p>
+</section>
+
+<div class="metrics">
+  <div class="metric-card">
+    <span class="metric-label">Transactions</span>
+    <span class="metric-value">{{ "{:,}".format(summary.total) }}</span>
+  </div>
+  <div class="metric-card metric-alert">
+    <span class="metric-label">Flagged as fraud</span>
+    <span class="metric-value">{{ "{:,}".format(summary.flagged) }}</span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">Predicted fraud rate</span>
+    <span class="metric-value">{{ "%.2f"|format(100 * summary.flagged / summary.total if summary.total else 0) }}%</span>
+  </div>
+  {% if summary.has_labels %}
+  <div class="metric-card">
+    <span class="metric-label">Actual fraud</span>
+    <span class="metric-value">{{ summary.actual_fraud }}</span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">True positives</span>
+    <span class="metric-value">{{ summary.true_positives }}</span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">False positives</span>
+    <span class="metric-value">{{ summary.false_positives }}</span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">False negatives</span>
+    <span class="metric-value">{{ summary.false_negatives }}</span>
+  </div>
+  {% endif %}
+</div>
+
+<div class="actions">
+  <a href="{{ url_for('index') }}" class="btn btn-secondary">Upload another file</a>
+</div>
+
+<div class="card">
+  <h2>Flagged transactions (top 50)</h2>
+  {% if preview_flagged %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% for col in columns %}
+          <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in preview_flagged %}
+        <tr class="row-fraud">
+          {% for col in columns %}
+          <td>
+            {% if col == 'fraud_probability' %}
+              {{ "%.4f"|format(row[col]) }}
+            {% else %}
+              {{ row[col] }}
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="hint">No transactions flagged at this threshold.</p>
+  {% endif %}
+</div>
+
+<p class="hint">Showing up to 100 rows in preview. Use the form below to download the full scored CSV.</p>
+
+<form class="card" action="{{ url_for('download') }}" method="post" enctype="multipart/form-data">
+  <p class="hint">Re-upload the same CSV to generate a full download (browser cannot resend the previous file automatically).</p>
+  <input type="hidden" name="threshold" value="{{ threshold }}">
+  <label class="label" for="csv_dl">Same CSV file</label>
+  <input type="file" id="csv_dl" name="csv_file" accept=".csv" required>
+  <button type="submit" class="btn btn-primary">Download full scored CSV</button>
+</form>
+{% endblock %}

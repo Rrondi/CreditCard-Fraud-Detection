@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Fraud Detection{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="{{ url_for('index') }}" class="logo">Credit Card Fraud Detection</a>
+      <span class="badge {% if models_ready %}badge-ok{% else %}badge-warn{% endif %}">
+        {% if models_ready %}Models ready{% else %}Models missing{% endif %}
+      </span>
+    </div>
+  </header>
+
+  <main class="container main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">Ensemble: XGBoost + Isolation Forest · SMOTE training · PR-optimized threshold</div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
